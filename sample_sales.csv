@@ -1,0 +1,21 @@
+order_id,customer_id,product_name,quantity,price,total_amount,date,region,status
+1001,C1,Laptop,1,1200.00,1200.00,2024-01-15,North,completed
+1002,C2,Mouse,5,25.00,125.00,2024-01-16,South,completed
+1003,C3,Keyboard,2,75.00,150.00,2024-01-17,East,completed
+1004,C1,Monitor,1,350.00,350.00,2024-01-18,North,pending
+1005,C4,Laptop,1,1200.00,1200.00,2024-01-19,West,completed
+1006,C5,USB Cable,10,5.00,50.00,2024-01-20,South,completed
+1007,C2,Headphones,3,80.00,240.00,2024-01-21,East,completed
+1008,C6,Laptop,1,1200.00,1200.00,2024-01-22,North,completed
+1009,C3,Monitor,2,350.00,700.00,2024-01-23,West,completed
+1010,C7,Keyboard,1,75.00,75.00,2024-01-24,South,completed
+1011,C4,Mouse,8,25.00,200.00,2024-01-25,East,completed
+1012,C5,Webcam,1,120.00,120.00,2024-01-26,North,completed
+1013,C1,Speaker,4,60.00,240.00,2024-01-27,South,pending
+1014,C8,Laptop,2,1200.00,2400.00,2024-01-28,East,completed
+1015,C2,Tablet,1,500.00,500.00,2024-01-29,West,completed
+1016,C3,USB Cable,15,5.00,75.00,2024-01-30,North,completed
+1017,C6,Monitor,1,350.00,350.00,2024-01-31,South,completed
+1018,C7,Headphones,2,80.00,160.00,2024-02-01,East,completed
+1019,C4,Keyboard,3,75.00,225.00,2024-02-02,West,completed
+1020,C5,Mouse,6,25.00,150.00,2024-02-03,North,completed

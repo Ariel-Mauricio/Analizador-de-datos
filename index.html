@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DataVault Pro - Análisis Profesional de Datos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { --tw-ring-offset-shadow: 0 0 #0000; --tw-ring-shadow: 0 0 #0000; }
+        
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap');
+        
+        body { font-family: 'Poppins', sans-serif; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); min-height: 100vh; }
+        
+        .gradient-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .gradient-secondary { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .gradient-tertiary { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        
+        .glass { background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        
+        .card-hover { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card-hover:hover { transform: translateY(-8px); box-shadow: 0 25px 50px rgba(102, 126, 234, 0.15); }
+        
+        .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); transition: all 0.3s; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4); }
+        .btn-primary:active { transform: translateY(0); }
+        
+        .sidebar { width: 280px; position: fixed; left: 0; top: 0; height: 100vh; background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(10px); border-right: 1px solid rgba(255, 255, 255, 0.1); overflow-y: auto; z-index: 40; }
+        
+        .sidebar::-webkit-scrollbar { width: 6px; }
+        .sidebar::-webkit-scrollbar-track { background: transparent; }
+        .sidebar::-webkit-scrollbar-thumb { background: rgba(102, 126, 234, 0.3); border-radius: 3px; }
+        .sidebar::-webkit-scrollbar-thumb:hover { background: rgba(102, 126, 234, 0.5); }
+        
+        .main-content { margin-left: 280px; min-height: 100vh; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); }
+        
+        .nav-link { color: #94a3b8; padding: 12px 16px; border-radius: 8px; margin: 4px 0; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; gap: 10px; }
+        .nav-link:hover { color: #e2e8f0; background: rgba(102, 126, 234, 0.1); }
+        .nav-link.active { color: #a5b4fc; background: rgba(102, 126, 234, 0.2); border-left: 3px solid #667eea; padding-left: 13px; }
+        
+        .loader { width: 40px; height: 40px; border: 3px solid rgba(102, 126, 234, 0.2); border-top-color: #667eea; border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        
+        .input-field { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: #e2e8f0; padding: 10px 12px; border-radius: 6px; transition: all 0.3s; }
+        .input-field:focus { background: rgba(255, 255, 255, 0.08); border-color: rgba(102, 126, 234, 0.5); outline: none; box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1); }
+        .input-field::placeholder { color: #64748b; }
+        
+        .metric-card { background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%); border: 1px solid rgba(102, 126, 234, 0.2); border-radius: 12px; padding: 20px; }
+        
+        .chart-container { position: relative; height: 300px; }
+        
+        .modal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); display: none; align-items: center; justify-content: center; z-index: 50; }
+        .modal.active { display: flex; }
+        .modal-content { background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto; }
+        
+        .toast { position: fixed; bottom: 20px; right: 20px; background: rgba(15, 23, 42, 0.95); border-left: 3px solid #667eea; padding: 16px; border-radius: 8px; color: #e2e8f0; max-width: 400px; z-index: 100; animation: slideIn 0.3s ease-out; }
+        @keyframes slideIn { from { transform: translateX(400px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        
+        .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+        
+        .badge { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+        .badge-success { background: rgba(34, 197, 94, 0.1); color: #86efac; }
+        .badge-warning { background: rgba(251, 146, 60, 0.1); color: #fed7aa; }
+        .badge-error { background: rgba(239, 68, 68, 0.1); color: #fca5a5; }
+        
+        @media (max-width: 1024px) {
+            .sidebar { width: 80px; }
+            .main-content { margin-left: 80px; }
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); width: 280px; z-index: 100; transition: transform 0.3s; }
+            .sidebar.active { transform: translateX(0); }
+            .main-content { margin-left: 0; }
+        }
+    </style>
+</head>
+<body class="text-slate-300">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="p-6 border-b border-slate-700">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-gradient-primary flex items-center justify-center">
+                    <i class="fas fa-chart-line text-white text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-white font-bold">DataVault</h1>
+                    <p class="text-xs text-slate-500">Pro v3.0</p>
+                </div>
+            </div>
+        </div>
+        
+        <nav class="p-4 space-y-1">
+            <a href="#" class="nav-link active" data-section="dashboard" onclick="showSection(event, 'dashboard')">
+                <i class="fas fa-chart-pie w-5"></i>
+                <span class="nav-label">Dashboard</span>
+            </a>
+            <a href="#" class="nav-link" data-section="upload" onclick="showSection(event, 'upload')">
+                <i class="fas fa-cloud-arrow-up w-5"></i>
+                <span class="nav-label">Subir</span>
+            </a>
+            <a href="#" class="nav-link" data-section="analysis" onclick="showSection(event, 'analysis')">
+                <i class="fas fa-microscope w-5"></i>
+                <span class="nav-label">Análisis</span>
+            </a>
+            <a href="#" class="nav-link" data-section="reports" onclick="showSection(event, 'reports')">
+                <i class="fas fa-file-pdf w-5"></i>
+                <span class="nav-label">Reportes</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="glass border-b border-slate-700 sticky top-0 z-30">
+            <div class="px-8 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <button id="sidebar-toggle" class="lg:hidden w-10 h-10 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h2 class="text-xl font-bold text-white">DataVault Pro</h2>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button class="w-10 h-10 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center">
+                        <i class="fas fa-bell"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard -->
+        <section id="dashboard" class="section p-8">
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold text-white mb-2">Panel de Control</h1>
+                <p class="text-slate-400">Bienvenido a DataVault Pro</p>
+            </div>
+
+            <div class="stat-grid mb-8">
+                <div class="metric-card card-hover">
+                    <p class="text-slate-400 text-sm font-semibold mb-2">📊 DATASETS</p>
+                    <p class="text-3xl font-bold text-white" id="stat-datasets">0</p>
+                    <p class="text-xs text-slate-500 mt-1">Archivos cargados</p>
+                </div>
+                <div class="metric-card card-hover">
+                    <p class="text-slate-400 text-sm font-semibold mb-2">📈 REGISTROS</p>
+                    <p class="text-3xl font-bold text-white" id="stat-records">0</p>
+                    <p class="text-xs text-slate-500 mt-1">Total de filas</p>
+                </div>
+                <div class="metric-card card-hover">
+                    <p class="text-slate-400 text-sm font-semibold mb-2">⭐ CALIDAD</p>
+                    <p class="text-3xl font-bold text-white" id="stat-quality">0%</p>
+                    <p class="text-xs text-slate-500 mt-1">Completitud datos</p>
+                </div>
+                <div class="metric-card card-hover">
+                    <p class="text-slate-400 text-sm font-semibold mb-2">🔍 OUTLIERS</p>
+                    <p class="text-3xl font-bold text-white" id="stat-outliers">0</p>
+                    <p class="text-xs text-slate-500 mt-1">Detectados</p>
+                </div>
+                <div class="metric-card card-hover">
+                    <p class="text-slate-400 text-sm font-semibold mb-2">🎯 CORRELACIÓN</p>
+                    <p class="text-3xl font-bold text-white" id="stat-correlation">0</p>
+                    <p class="text-xs text-slate-500 mt-1">Variables</p>
+                </div>
+                <div class="metric-card card-hover">
+                    <p class="text-slate-400 text-sm font-semibold mb-2">💡 INSIGHTS</p>
+                    <p class="text-3xl font-bold text-white" id="stat-insights">0</p>
+                    <p class="text-xs text-slate-500 mt-1">Análisis generados</p>
+                </div>
+            </div>
+
+            <!-- Gráficos principales -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <div class="glass rounded-xl p-6 border border-slate-700 card-hover">
+                    <h3 class="text-lg font-semibold text-white mb-4">📊 Distribución de Datos</h3>
+                    <div class="chart-container">
+                        <canvas id="distribution-chart"></canvas>
+                    </div>
+                </div>
+                <div class="glass rounded-xl p-6 border border-slate-700 card-hover">
+                    <h3 class="text-lg font-semibold text-white mb-4">🎨 Tipos de Datos</h3>
+                    <div class="chart-container">
+                        <canvas id="types-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gráficos adicionales -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <div class="glass rounded-xl p-6 border border-slate-700 card-hover">
+                    <h3 class="text-lg font-semibold text-white mb-4">📉 Calidad de Datos</h3>
+                    <div class="chart-container">
+                        <canvas id="quality-chart"></canvas>
+                    </div>
+                </div>
+                <div class="glass rounded-xl p-6 border border-slate-700 card-hover">
+                    <h3 class="text-lg font-semibold text-white mb-4">⚠️ Problemas Detectados</h3>
+                    <div id="dashboard-issues" class="space-y-2 text-sm">
+                        <p class="text-slate-400">Sin problemas detectados</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla de datasets recientes -->
+            <div class="glass rounded-xl p-6 border border-slate-700">
+                <h3 class="text-lg font-semibold text-white mb-4">📋 Datasets Recientes</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="text-slate-400 border-b border-slate-600">
+                            <tr>
+                                <th class="text-left py-3 px-3">Nombre</th>
+                                <th class="text-right py-3 px-3">Filas</th>
+                                <th class="text-right py-3 px-3">Columnas</th>
+                                <th class="text-right py-3 px-3">Calidad</th>
+                                <th class="text-center py-3 px-3">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dashboard-table-body" class="text-white">
+                            <tr class="hover:bg-slate-800 border-b border-slate-700">
+                                <td class="py-3 px-3 text-slate-400">Sin datos</td>
+                                <td colspan="4" class="text-center py-3 px-3 text-slate-400">Carga un archivo para ver detalles</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Upload -->
+        <section id="upload" class="section hidden p-8">
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold text-white mb-2">Subir Datos</h1>
+                <p class="text-slate-400">Carga archivos o conéctate a una base de datos</p>
+            </div>
+
+            <!-- Tabs para elegir tipo de carga -->
+            <div class="flex gap-4 mb-8 border-b border-slate-700">
+                <button class="upload-tab active px-6 py-3 font-semibold text-white border-b-2 border-purple-500 cursor-pointer" data-tab="file">
+                    <i class="fas fa-file-arrow-up"></i> Cargar Archivo
+                </button>
+                <button class="upload-tab px-6 py-3 font-semibold text-slate-400 border-b-2 border-transparent cursor-pointer hover:text-white" data-tab="database">
+                    <i class="fas fa-database"></i> Conectar BD
+                </button>
+            </div>
+
+            <!-- TAB: Cargar Archivo -->
+            <div id="tab-file" class="upload-tab-content">
+                <div class="glass rounded-xl border-2 border-dashed border-slate-600 p-12 text-center card-hover" id="dropzone">
+                    <i class="fas fa-cloud-arrow-up text-5xl text-slate-500 mb-4 block"></i>
+                    <h3 class="text-xl font-semibold text-white mb-2">Arrastra archivos aquí</h3>
+                    <p class="text-slate-400 mb-6">o</p>
+                    <label class="btn-primary text-white px-8 py-3 rounded-lg font-semibold cursor-pointer inline-block">
+                        Seleccionar Archivo
+                        <input type="file" id="file-input" class="hidden" accept=".csv,.xlsx,.xls,.sql">
+                    </label>
+                    <p class="text-slate-500 text-sm mt-4">CSV • XLSX • XLS • SQL • Máximo 100 MB</p>
+                </div>
+
+                <div id="file-info" class="hidden glass rounded-xl p-6 border border-slate-700 mb-8 mt-8">
+                    <div class="flex items-start justify-between">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-lg bg-purple-500 flex items-center justify-center text-white text-xl">
+                                <i class="fas fa-file-csv"></i>
+                            </div>
+                            <div>
+                                <p class="text-white font-semibold" id="file-name"></p>
+                                <p class="text-slate-400 text-sm" id="file-size"></p>
+                            </div>
+                        </div>
+                        <button class="text-slate-400 hover:text-red-400" onclick="resetFile()">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button id="analyze-btn" class="w-full btn-primary text-white py-3 rounded-lg font-semibold text-lg hidden" onclick="analyzeFile()">
+                    <i class="fas fa-magic"></i> Analizar Datos
+                </button>
+            </div>
+
+            <!-- TAB: Conectar BD -->
+            <div id="tab-database" class="upload-tab-content hidden">
+                <div class="glass rounded-xl p-8 border border-slate-700 max-w-2xl">
+                    <h3 class="text-xl font-semibold text-white mb-6">Conectar a Base de Datos</h3>
+                    
+                    <div class="mb-6">
+                        <label class="block text-white font-semibold mb-2">Tipo de BD</label>
+                        <select id="db-type" class="w-full bg-slate-800 border border-slate-600 text-white rounded-lg px-4 py-2">
+                            <option value="mysql">MySQL</option>
+                            <option value="postgresql">PostgreSQL (Próximo)</option>
+                            <option value="sqlite">SQLite (Próximo)</option>
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 mb-6">
+                        <div>
+                            <label class="block text-white font-semibold mb-2">Host</label>
+                            <input type="text" id="db-host" placeholder="localhost" class="w-full bg-slate-800 border border-slate-600 text-white rounded-lg px-4 py-2" value="localhost">
+                        </div>
+                        <div>
+                            <label class="block text-white font-semibold mb-2">Puerto</label>
+                            <input type="text" id="db-port" placeholder="3306" class="w-full bg-slate-800 border border-slate-600 text-white rounded-lg px-4 py-2" value="3306">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 mb-6">
+                        <div>
+                            <label class="block text-white font-semibold mb-2">Usuario</label>
+                            <input type="text" id="db-user" placeholder="root" class="w-full bg-slate-800 border border-slate-600 text-white rounded-lg px-4 py-2" value="root">
+                        </div>
+                        <div>
+                            <label class="block text-white font-semibold mb-2">Contraseña</label>
+                            <input type="password" id="db-password" placeholder="(vacío si no hay)" class="w-full bg-slate-800 border border-slate-600 text-white rounded-lg px-4 py-2">
+                        </div>
+                    </div>
+
+                    <div class="mb-8">
+                        <label class="block text-white font-semibold mb-2">Base de Datos</label>
+                        <input type="text" id="db-database" placeholder="analizador_datos" class="w-full bg-slate-800 border border-slate-600 text-white rounded-lg px-4 py-2" value="analizador_datos">
+                    </div>
+
+                    <button class="w-full btn-primary text-white py-3 rounded-lg font-semibold" onclick="connectDatabase()">
+                        <i class="fas fa-plug"></i> Conectar
+                    </button>
+
+                    <div id="db-tables" class="hidden mt-8">
+                        <h4 class="text-white font-semibold mb-4">Tablas disponibles</h4>
+                        <div id="tables-list" class="space-y-2"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Analysis -->
+        <section id="analysis" class="section hidden p-8">
+            <div class="mb-8 flex justify-between items-start">
+                <div>
+                    <h1 class="text-3xl font-bold text-white mb-2">Análisis Completo</h1>
+                    <p class="text-slate-400">Detalles profundos del dataset</p>
+                </div>
+                <div id="analysis-actions" class="hidden flex gap-2">
+                    <button class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg flex items-center gap-2" onclick="downloadPDF()">
+                        <i class="fas fa-file-pdf"></i> PDF
+                    </button>
+                    <button class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg flex items-center gap-2" onclick="downloadExcel()">
+                        <i class="fas fa-file-excel"></i> Excel
+                    </button>
+                </div>
+            </div>
+
+            <div id="analysis-container" class="hidden space-y-8">
+                <!-- Panel de Filtros Interactivos (Power BI Style) -->
+                <div class="glass rounded-xl p-6 border border-slate-700 bg-gradient-to-r from-slate-900 to-slate-800">
+                    <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                        <i class="fas fa-magic"></i> Editor Inteligente
+                    </h2>
+                    <div class="grid grid-cols-3 gap-4 text-sm">
+                        <div class="bg-slate-800 p-4 rounded-lg border-l-4 border-purple-500">
+                            <p class="text-slate-400 mb-2"><i class="fas fa-brain"></i> Tipo Detectado</p>
+                            <p class="text-white font-bold" id="ana-dataset-type">Analizando...</p>
+                        </div>
+                        <div class="bg-slate-800 p-4 rounded-lg border-l-4 border-blue-500">
+                            <p class="text-slate-400 mb-2"><i class="fas fa-sparkles"></i> Análisis</p>
+                            <p class="text-white font-bold" id="ana-dataset-title">Cargando...</p>
+                        </div>
+                        <div class="bg-slate-800 p-4 rounded-lg border-l-4 border-green-500">
+                            <p class="text-slate-400 mb-2"><i class="fas fa-check"></i> Estado</p>
+                            <p class="text-green-400 font-bold">Listo</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sugerencias de Análisis -->
+                <div id="ana-suggestions-section" class="glass rounded-xl p-6 border border-slate-700">
+                    <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                        <i class="fas fa-lightbulb"></i> Análisis Sugeridos
+                    </h2>
+                    <div id="ana-suggestions-list" class="grid grid-cols-2 gap-3"></div>
+                </div>
+
+                <!-- Selector de Columnas para Gráficos -->
+                <div id="ana-column-selector" class="glass rounded-xl p-6 border border-slate-700">
+                    <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                        <i class="fas fa-columns"></i> Panel de Gráficos Avanzado
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Columna X:</label>
+                            <select id="chartColumnX" class="w-full px-3 py-2 bg-slate-700 border border-slate-600 rounded text-sm">
+                                <option>Seleccionar...</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Columna Y (opcional):</label>
+                            <select id="chartColumnY" class="w-full px-3 py-2 bg-slate-700 border border-slate-600 rounded text-sm">
+                                <option>Ninguna</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-2 mb-4">
+                        <button class="chart-type-btn px-3 py-2 bg-slate-700 hover:bg-purple-600 rounded text-sm transition" data-type="bar">📊 Barras</button>
+                        <button class="chart-type-btn px-3 py-2 bg-slate-700 hover:bg-purple-600 rounded text-sm transition" data-type="line">📈 Líneas</button>
+                        <button class="chart-type-btn px-3 py-2 bg-slate-700 hover:bg-purple-600 rounded text-sm transition" data-type="pie">🥧 Pastel</button>
+                        <button class="chart-type-btn px-3 py-2 bg-slate-700 hover:bg-purple-600 rounded text-sm transition" data-type="scatter">🔵 Dispersión</button>
+                        <button class="chart-type-btn px-3 py-2 bg-slate-700 hover:bg-purple-600 rounded text-sm transition" data-type="radar">🎯 Radar</button>
+                        <button class="chart-type-btn px-3 py-2 bg-slate-700 hover:bg-purple-600 rounded text-sm transition" data-type="bubble">🫧 Burbujas</button>
+                        <button class="chart-type-btn px-3 py-2 bg-slate-700 hover:bg-purple-600 rounded text-sm transition" data-type="area">📉 Área</button>
+                        <button class="chart-type-btn px-3 py-2 bg-slate-700 hover:bg-purple-600 rounded text-sm transition" data-type="doughnut">⭕ Dona</button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+                        <button id="generateChartBtn" class="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 px-4 py-2 rounded-lg font-medium transition">
+                            ➕ Agregar Gráfico
+                        </button>
+                        <button id="refreshChartsBtn" class="bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 px-4 py-2 rounded-lg font-medium transition">
+                            🔄 Refrescar
+                        </button>
+                        <button id="clearChartsBtn" class="bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-700 hover:to-pink-700 px-4 py-2 rounded-lg font-medium transition">
+                            🗑️ Limpiar
+                        </button>
+                    </div>
+                    <div id="chartsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6"></div>
+                </div>
+
+                <!-- Gráficos Pre-generados -->
+                <div id="ana-generated-charts-section" class="glass rounded-xl p-6 border border-slate-700">
+                    <h2 class="text-xl font-bold text-white mb-4">📊 Gráficos Auto-generados</h2>
+                    <div id="ana-generated-charts" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                </div>
+
+                <!-- Información del Dataset -->
+                <div class="glass rounded-xl p-6 border border-slate-700">
+                    <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                        <i class="fas fa-database text-purple-400"></i> Información del Dataset
+                    </h2>
+                    <div class="grid grid-cols-4 gap-4">
+                        <div class="bg-slate-800 p-4 rounded-lg">
+                            <p class="text-slate-400 text-sm mb-2">Filas</p>
+                            <p class="text-2xl font-bold text-white" id="ana-rows">0</p>
+                        </div>
+                        <div class="bg-slate-800 p-4 rounded-lg">
+                            <p class="text-slate-400 text-sm mb-2">Columnas</p>
+                            <p class="text-2xl font-bold text-white" id="ana-cols">0</p>
+                        </div>
+                        <div class="bg-slate-800 p-4 rounded-lg">
+                            <p class="text-slate-400 text-sm mb-2">Celdas Totales</p>
+                            <p class="text-2xl font-bold text-white" id="ana-cells">0</p>
+                        </div>
+                        <div class="bg-slate-800 p-4 rounded-lg">
+                            <p class="text-slate-400 text-sm mb-2">Calidad</p>
+                            <p class="text-2xl font-bold text-green-400" id="ana-quality">0%</p>
+                        </div>
+                    </div>
+                    <p class="text-slate-400 mt-4 text-sm"><strong>Columnas:</strong> <span id="ana-col-names">-</span></p>
+                </div>
+
+                <!-- Calidad de Datos -->
+                <div class="glass rounded-xl p-6 border border-slate-700">
+                    <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                        <i class="fas fa-check-circle text-green-400"></i> Calidad de Datos
+                    </h2>
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="bg-slate-800 p-4 rounded-lg">
+                            <p class="text-slate-400 text-sm mb-2">Valores Faltantes</p>
+                            <p class="text-xl font-bold text-red-400" id="ana-missing">0</p>
+                            <p class="text-xs text-slate-500 mt-1" id="ana-missing-pct">0%</p>
+                        </div>
+                        <div class="bg-slate-800 p-4 rounded-lg">
+                            <p class="text-slate-400 text-sm mb-2">Filas Duplicadas</p>
+                            <p class="text-xl font-bold text-yellow-400" id="ana-duplicates">0</p>
+                            <p class="text-xs text-slate-500 mt-1" id="ana-duplicates-pct">0%</p>
+                        </div>
+                        <div class="bg-slate-800 p-4 rounded-lg">
+                            <p class="text-slate-400 text-sm mb-2">Puntuación General</p>
+                            <p class="text-xl font-bold text-blue-400" id="ana-score">0%</p>
+                        </div>
+                    </div>
+                    <div id="ana-missing-details" class="mt-4 bg-slate-900 p-4 rounded-lg text-sm text-slate-300 max-h-48 overflow-y-auto"></div>
+                </div>
+
+                <!-- Tipos de Datos -->
+                <div class="glass rounded-xl p-6 border border-slate-700">
+                    <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                        <i class="fas fa-cube text-blue-400"></i> Tipos de Datos
+                    </h2>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div id="ana-types-chart" class="col-span-1" style="max-height: 300px;"></div>
+                        <div class="bg-slate-800 p-4 rounded-lg">
+                            <p class="text-slate-400 text-sm mb-3 font-semibold">Distribución</p>
+                            <div id="ana-types-list" class="space-y-2 text-sm"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Estadísticas Descriptivas -->
+                <div class="glass rounded-xl p-6 border border-slate-700">
+                    <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                        <i class="fas fa-chart-bar text-purple-400"></i> Estadísticas Descriptivas
+                    </h2>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-slate-300">
+                            <thead class="border-b border-slate-600">
+                                <tr>
+                                    <th class="text-left py-2 px-3">Columna</th>
+                                    <th class="text-right py-2 px-3">Media</th>
+                                    <th class="text-right py-2 px-3">Desv. Est.</th>
+                                    <th class="text-right py-2 px-3">Mín.</th>
+                                    <th class="text-right py-2 px-3">Máx.</th>
+                                    <th class="text-right py-2 px-3">Mediana</th>
+                                    <th class="text-right py-2 px-3">Q25</th>
+                                    <th class="text-right py-2 px-3">Q75</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ana-stats-table" class="divide-y divide-slate-700"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Outliers -->
+                <div id="ana-outliers-section" class="hidden glass rounded-xl p-6 border border-slate-700">
+                    <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                        <i class="fas fa-exclamation-triangle text-yellow-400"></i> Valores Atípicos (Outliers)
+                    </h2>
+                    <div id="ana-outliers-list" class="space-y-3"></div>
+                </div>
+
+                <!-- Gráfico de Distribución -->
+                <div class="glass rounded-xl p-6 border border-slate-700">
+                    <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                        <i class="fas fa-histogram text-green-400"></i> Distribución de Datos
+                    </h2>
+                    <div id="ana-distribution-chart" style="max-height: 400px;"></div>
+                </div>
+
+                <!-- Insights -->
+                <div id="ana-insights-section" class="hidden glass rounded-xl p-6 border border-slate-700">
+                    <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                        <i class="fas fa-lightbulb text-yellow-400"></i> Insights Detectados
+                    </h2>
+                    <div id="ana-insights-list" class="space-y-2"></div>
+                </div>
+
+                <!-- Recomendaciones -->
+                <div id="ana-recommendations-section" class="hidden glass rounded-xl p-6 border border-slate-700">
+                    <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                        <i class="fas fa-ideas text-purple-400"></i> Recomendaciones
+                    </h2>
+                    <div id="ana-recommendations-list" class="space-y-2"></div>
+                </div>
+
+                <!-- Correlaciones -->
+                <div id="ana-correlations-section" class="hidden glass rounded-xl p-6 border border-slate-700">
+                    <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                        <i class="fas fa-link text-cyan-400"></i> Correlaciones entre Variables
+                    </h2>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-slate-300">
+                            <thead class="border-b border-slate-600">
+                                <tr id="ana-corr-header"></tr>
+                            </thead>
+                            <tbody id="ana-corr-body" class="divide-y divide-slate-700"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="analysis-empty" class="glass rounded-xl p-12 border border-slate-700 text-center">
+                <i class="fas fa-chart-line text-5xl text-slate-600 mb-4"></i>
+                <p class="text-slate-400">Sube un archivo para ver el análisis completo</p>
+            </div>
+        </section>
+
+        <!-- Reports -->
+        <section id="reports" class="section hidden p-8">
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold text-white mb-2">Reportes</h1>
+                <p class="text-slate-400">Genera reportes profesionales</p>
+            </div>
+            <div class="glass rounded-xl p-12 border border-slate-700 text-center">
+                <i class="fas fa-file-pdf text-5xl text-slate-600 mb-4"></i>
+                <p class="text-slate-400">No hay datos para reportar</p>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="border-t border-slate-700 p-8 text-center text-slate-500 text-sm">
+            <p>© 2026 DataVault Pro - Análisis Profesional de Datos</p>
+        </footer>
+    </main>
+
+    <!-- Loading Modal -->
+    <div id="loading-modal" class="modal">
+        <div class="modal-content p-12 text-center">
+            <div class="loader mx-auto mb-4"></div>
+            <p class="text-white font-semibold mb-2">Analizando datos...</p>
+            <p class="text-slate-400 text-sm" id="loading-status">Procesando archivo</p>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <script src="interactive_filters.js"></script>
+    <script src="premium.js"></script>
+</body>
+</html>
